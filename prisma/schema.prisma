@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Builder {
+  id       String    @id @default(uuid())
+  name     String
+  projects Project[]
+
+  @@unique([name])
+  @@map("builder")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  builder     Builder  @relation(fields: [builderId], references: [id])
+  builderId   String
+  city        String
+  latitude    Float?
+  longitude   Float?
+  pricing_min Float?
+  pricing_max Float?
+  towers      Tower[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, builderId])
+  @@map("project")
+}
+
+model Tower {
+  id        String   @id @default(uuid())
+  name      String
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  units     Unit[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, projectId])
+  @@map("tower")
+}
+
+enum UnitStatus {
+  AVAILABLE
+  BOOKED
+}
+
+model Unit {
+  id        String     @id @default(uuid())
+  towerId   String
+  tower     Tower      @relation(fields: [towerId], references: [id])
+  bhk       Float?
+  size      Float?
+  price     Float?
+  facing    String?
+  floor     Int?
+  status    UnitStatus @default(AVAILABLE)
+  number    String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([number, towerId])
+  @@map("unit")
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Job {
+  id        String    @id @default(uuid())
+  status    JobStatus @default(PENDING)
+  filePath  String
+  logs      JobLog[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("job")
+}
+
+model JobLog {
+  id        String   @id @default(uuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id])
+  level     String
+  message   String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@map("job_log")
+}
