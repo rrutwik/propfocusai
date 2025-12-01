@@ -21,7 +21,12 @@ app.listen(PORT, async () => {
         process.exit(1);
     }
     console.log(`Server is running on port ${PORT}`);
-    worker.run();
+    worker.run().then(() => {
+        logger.info('Worker started successfully');
+    }).catch((error) => {
+        logger.error(`Error starting worker: ${error}`);
+        process.exit(1);
+    });
 });
 
 async function shutdown() {
